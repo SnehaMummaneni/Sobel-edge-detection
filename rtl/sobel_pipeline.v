@@ -39,12 +39,24 @@ module sobel_pipeline (
     );
 
     // 2. Localized 3x3 Window Matrix Shift Pipeline Logic
+    // The line buffer outputs update one cycle after in_valid, so the window
+    // shifts on a one-cycle delayed enable. This keeps the window correct when
+    // in_valid has gaps.
+    reg window_en;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
+            window_en <= 1'b0;
+        else
+            window_en <= in_valid;
+    end
+
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             t0 <= 0; t1 <= 0; t2 <= 0;
             m0 <= 0; m1 <= 0; m2 <= 0;
             b0 <= 0; b1 <= 0; b2 <= 0;
-        end else if (in_valid) begin
+        end else if (window_en) begin
             t0 <= r0; t1 <= t0; t2 <= t1;
             m0 <= r1; m1 <= m0; m2 <= m1;
             b0 <= r2; b1 <= b0; b2 <= b1;

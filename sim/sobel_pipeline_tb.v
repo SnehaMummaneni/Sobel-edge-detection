@@ -78,14 +78,15 @@ module sobel_pipeline_tb;
         // Stream raw pixels vector matrix clock-by-clock
         for (i = 0; i < TOTAL_PIXELS; i = i + 1) begin
             @(posedge clk);
-            pixel_in = test_memory[i];
-            in_valid = 1;
+            // Nonblocking, so the design samples the old value at this edge (no race)
+            pixel_in <= test_memory[i];
+            in_valid <= 1;
         end
 
         // Clean-up and pipeline flush sequence
         @(posedge clk);
-        in_valid = 0;
-        pixel_in = 0;
+        in_valid <= 0;
+        pixel_in <= 0;
         
         $display("[DRIVE COMPLETE]: All input pixels sent. Flushing remaining line buffers...");
         
